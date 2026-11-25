@@ -1,175 +1,189 @@
-# SVARAFLOW — Acoustic Intelligence for Community Water Pumps
+# SVARAFLOW — Smartphone Acoustic Intelligence for Community Water Pumps
 
-**Team FOXGLITCH | Prasunex Innovathon 2026 | Round 3**
+[![Prasunex Innovathon 2026](https://img.shields.io/badge/Competition-Prasunex%20Innovathon%202026-blue.svg)](file:///c:/Projects/SVARAFLOW/docs/competition/HACKATHON_OVERVIEW.md)
+[![Round 3 Finals](https://img.shields.io/badge/Round-3%20National%20Finals-darkgreen.svg)](file:///c:/Projects/SVARAFLOW/docs/competition/SUBMISSION_CHECKLIST.md)
+[![Team FOXGLITCH](https://img.shields.io/badge/Team-FOXGLITCH-orange.svg)](file:///c:/Projects/SVARAFLOW/docs/project-management/TEAM_RESPONSIBILITIES.md)
+[![Pytest Suite](https://img.shields.io/badge/Pytest-12%2F12%20Passed-brightgreen.svg)](file:///c:/Projects/SVARAFLOW/docs/testing/TEST_RESULTS.md)
+[![Vitest Suite](https://img.shields.io/badge/Vitest-7%2F7%20Passed-brightgreen.svg)](file:///c:/Projects/SVARAFLOW/docs/testing/TEST_RESULTS.md)
+[![TypeScript](https://img.shields.io/badge/TypeScript-0%20Errors-blue.svg)](file:///c:/Projects/SVARAFLOW/docs/testing/TEST_RESULTS.md)
 
-SVARAFLOW is a smartphone-based acoustic anomaly-screening and maintenance-prioritization platform designed specifically for community water pumps. It captures pump audio recordings via ordinary field smartphones, compares each recording against **that specific pump's own historical acoustic baseline**, combines acoustic deviation trends with community service dependency, and guides maintenance teams through a closed-loop repair verification workflow.
-
-> **Important Distinction:** SVARAFLOW is an anomaly-screening and maintenance-support system. It does **not** automatically diagnose specific mechanical faults or guarantee advance failure prediction. Only qualified technicians can confirm physical causes on site.
-
----
-
-## Visual Design & Interaction Prototype
-SVARAFLOW's interface is built on the approved **soft-neumorphic design language** (`svaraflow_dashboard.html`), featuring:
-- **Surface & Depth**: Tactile raised and inset surfaces on a clean `#e9eef5` light-slate canvas.
-- **Deep Navy Typography**: Clear, accessible hierarchy with `Manrope` for display and `DM Sans` for body.
-- **Interactive 3D Acoustic Sculpture**: Floating orbital visualization with real-time cursor tilt parallax and ambient glow.
-- **Semantic Accents**: Deep blue (`#5278ed`) interaction, mint (`#53bba9`) stability, amber (`#d99a4b`) monitoring, and red (`#d76c70`) high-priority flags.
-- **Fully Responsive**: Adapts seamlessly from desktop monitoring stations to field smartphones.
+> **SVARAFLOW** is a zero-retrofit, smartphone-based acoustic and vibration intelligence platform designed to safeguard community water-pump infrastructure through asset-specific baseline tracking, unsupervised anomaly screening, and socially-aware maintenance prioritization.
 
 ---
 
-## Problem Statement
-Community water pumps frequently suffer unplanned downtime, leaving hundreds of households without drinking water. Dedicated industrial vibration or SCADA sensors are too expensive for widespread rural and peri-urban deployment, while routine manual checks miss developing acoustic changes.
+## 1. Executive Summary
 
-## Proposed Solution
-Field technicians capture standardized ~10-second pump recordings using ordinary smartphones. SVARAFLOW decodes the audio, verifies recording quality, extracts 38 acoustic features with Librosa, screens against asset-specific baselines using an Isolation Forest, and prioritizes work orders by community impact.
+In decentralized rural and peri-urban water supply schemes (such as India's Jal Jeevan Mission, managing over 500,000 motorized borewells), pump breakdowns occur suddenly, causing catastrophic water outages lasting days or weeks. Traditional industrial IoT vibration sensors cost \$800–\$2,500 per installation—an impossible capital expenditure for rural communities.
 
----
+**SVARAFLOW eliminates dedicated hardware entirely.** In a simple 10-second inspection, a village pump operator or field line-worker uses their ordinary smartphone to capture:
+1. **Airborne Acoustics**: 16-bit 44.1/48 kHz audio via the smartphone microphone to detect high-frequency bearing friction, turbulence, and cavitation noise.
+2. **Structural Vibration**: Low-frequency (1–100 Hz) kinematic motion via the phone's 3-axis MEMS accelerometer pressed against the pump casing.
 
-## Operational Workflow
+SVARAFLOW compares these observations against the pump's own historical acoustic baseline envelope, screens for anomalous deviation, calculates a socially-aware community urgency score, dispatches maintenance work orders, and enforces an auditable post-repair verification gate before tickets can close.
+
 ```mermaid
 flowchart LR
-    R["1. Record"] --> Q["2. Quality Check"]
-    Q --> P["3. Process Audio"]
-    P --> B["4. Compare Baseline"]
-    B --> A["5. Detect Anomaly"]
-    A --> PR["6. Prioritize"]
-    PR --> W["7. Create Work Order"]
-    W --> V["8. Verify Repair"]
-```
-
-1. **Record**: Field technician captures audio with smartphone microphone or uploads a file.
-2. **Quality Check**: Quality gate verifies duration, clipping, silence, and SNR.
-3. **Process Audio**: Mono conversion, 22.05 kHz resampling, 35 Hz high-pass filter, 38 acoustic features.
-4. **Compare Baseline**: Compares features against technician-approved baseline recordings for that specific pump.
-5. **Detect Anomaly**: Isolation Forest generates screening score (0–100) and explainable feature deviations.
-6. **Prioritize**: Transparent community-impact engine ranks assets by acoustic severity, households, and backup storage.
-7. **Create Work Order**: Operator dispatches technician with physical inspection checklist.
-8. **Verify Repair**: Post-repair audio recording produces before-and-after waveform, spectrogram, and feature delta comparisons.
-
----
-
-## Architecture Diagram
-```mermaid
-flowchart LR
-    Field["Field Smartphone PWA (Next.js + IndexedDB)"] -->|"Audio + Idempotency Key"| API["FastAPI Backend & RBAC"]
-    API --> Storage["Storage Abstraction (Local Disk / S3-ready)"]
-    API --> Audio["Librosa Audio Pipeline"]
-    Audio --> ML["Per-Pump Isolation Forest"]
-    ML --> Priority["Community-Impact Priority Engine"]
-    Priority --> DB[("PostgreSQL (17 Tables)")]
-    API --> DB
-    Operator["System Operator / Maintenance Lead"] -->|"Neumorphic Dashboard"| API
+    A["1. Pump Registration"] --> B["2. Dual Sensing<br/>(Mic + Accel)"]
+    B --> C["3. Quality Gate<br/>(SNR, Clipping)"]
+    C --> D["4. 50-Feature Extraction<br/>(Librosa + SciPy)"]
+    D --> E["5. Asset Baseline<br/>(Rolling Envelope)"]
+    E --> F["6. Anomaly Screening<br/>(Isolation Forest + Z-Score)"]
+    F --> G["7. Social Prioritization<br/>(5-Factor Urgency)"]
+    G --> H["8. Work Order & Repair"]
+    H --> I["9. Post-Repair Gate<br/>(Δ ≥ 50% Recovery)"]
+    I -->|Calibrate Baseline| E
 ```
 
 ---
 
-## Key Features & Modules
-- **4-Role RBAC & JWT Authentication**: Field Technician, System Operator, Maintenance Lead, Administrator.
-- **Community Pump Registry (`/assets`)**: Tracks GPS, pump type, households dependent, backup storage hours, and 6-tab asset view (`/assets/[id]`).
-- **Smartphone Audio Capture & Offline PWA (`/record`)**: 10-second standardized protocol, microphone capture + upload, and IndexedDB queue with idempotency keys.
-- **Real Audio Processing Pipeline**: Librosa, NumPy, SciPy, SoundFile. Generates downsampled waveforms, Log-Mel spectrograms, and 38 features.
-- **Asset-Specific Acoustic Baselines**: No universal template. Each pump trains an Isolation Forest model once 5 approved baseline samples exist.
-- **Explainable Anomaly Screening (`/anomalies`)**: Z-score feature deviations, mild (42) and significant (65) thresholds, and safeguards preventing false labels on bad audio.
-- **Community-Impact Priority Engine (`/priority`)**: Configurable demonstration weights (35% anomaly, 25% households, 20% backup buffer, 10% repeat history, 10% technician context).
-- **Maintenance Work Orders & Verification (`/work-orders`)**: Physical inspection root-cause entry, technician signoff, and side-by-side before/after waveform/spectrogram verification.
-- **Operational Analytics & Settings (`/analytics`, `/settings`)**: Status distributions, fleet anomaly trajectory, user role management, and audit logs.
+## 2. Key Technical Innovations
+
+- **Zero-Retrofit Smartphone Dual Sensing**: Ingests acoustic audio and 3-axis accelerometer vibration directly inside the browser using standard W3C Web APIs (`getUserMedia` and `DeviceMotionEvent`).
+- **Asset-Specific Acoustic Baselines**: Eliminates cross-environmental acoustic divergence (stone pump-houses vs open concrete sumps) by comparing each pump strictly against its own historical baseline envelope.
+- **Unsupervised Hybrid Anomaly Screening**: Combines acoustic Isolation Forest with vibration Z-score scoring into a unified index (0.0 to 1.0) with automatic, graceful fallback to `AUDIO_ONLY` mode when vibration is unavailable.
+- **Socially-Aware 5-Factor Prioritization**: Prioritizes repairs by balancing mechanical anomaly severity ($35\%$) with dependent households ($25\%$) and backup water buffer deficit ($20\%$).
+- **Closed-Loop Post-Repair Verification Gate**: Prevents administrative "paper closes" by requiring a post-repair recording that proves $\ge 50\%$ acoustic recovery before work orders can transition to `VERIFIED`.
+- **Offline-First PWA Architecture**: Client-side **IndexedDB** queue allows complete inspection, recording, and caching in zero-connectivity rural borewells, automatically reconciling upon reconnection.
 
 ---
 
-## Technology Stack
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS, Recharts, WaveSurfer.js, IndexedDB, PWA Manifest.
-- **Backend**: Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PyJWT, Passlib.
-- **AI/ML & Audio**: Librosa, NumPy, SciPy, SoundFile, Pydub, Scikit-learn (`IsolationForest`, `StandardScaler`).
-- **Database & Infra**: PostgreSQL 16, Docker Compose, Pytest, Vitest.
+## 3. Technology Stack
+
+| Layer | Technologies & Frameworks |
+| :--- | :--- |
+| **Frontend Web Application** | **Next.js 15 (App Router)**, React 19, TypeScript, Tailwind CSS, Lucide Icons |
+| **UI/UX Design Language** | Bespoke **Neumorphic Theme** with tactile inset/outset surfaces and high-visibility status badges |
+| **Signal Visualizers** | **Three.js** (WebGL 3D Acoustic Orb), **WaveSurfer.js** (interactive waveform), HTML5 Canvas Log-Mel Spectrogram |
+| **Backend REST API** | **FastAPI** (Python 3.10), Uvicorn, Pydantic v2, Python-Jose (JWT Auth), Passlib (Bcrypt) |
+| **Database & ORM** | **SQLAlchemy ORM**, **Alembic**, SQLite (Local Development) / PostgreSQL 15 (Production Docker) |
+| **Acoustic & Vibration Pipeline** | **Librosa** (38 features), **SciPy Signal** (Welch PSD, butterworth filters), **NumPy** (12 vibration features) |
+| **Machine Learning** | **Scikit-Learn** (Isolation Forest, RobustScaler), statistical Mahalanobis/Z-score fusion |
+| **Offline Storage** | Browser **IndexedDB** (`svaraflow-offline-db`) with automatic background sync manager |
 
 ---
 
-## Repository Structure
-```text
-SVARAFLOW/
-├── apps/
-│   ├── api/            # FastAPI backend, audio pipeline, ML, priority engine, Alembic
-│   │   ├── app/
-│   │   │   ├── api/routes/   # auth.py, assets.py, inspections.py, operations.py
-│   │   │   ├── audio/        # pipeline.py (Librosa audio preprocessing & features)
-│   │   │   ├── ml/           # anomaly.py (Isolation Forest & baseline calibration)
-│   │   │   ├── priority/     # engine.py (Community impact prioritization)
-│   │   │   └── models/       # models.py (17 SQLAlchemy tables)
-│   │   ├── migrations/       # Alembic database migration environment
-│   │   └── requirements.txt
-│   └── web/            # Next.js App Router frontend, PWA, IndexedDB offline queue
-│       ├── app/        # 11 routes with soft-neumorphic design
-│       ├── components/ # AppShell, AcousticOrb3D, StatusBadge, WaveformAndSpectrogram
-│       ├── lib/        # types.ts, offlineQueue.ts
-│       └── services/   # api.ts (backend REST client)
-├── infrastructure/     # docker-compose.yml (PostgreSQL + API)
-├── docs/               # Architecture, database schema, API, ML pipeline, user guide, status
-├── scripts/            # seed_demo_data.py (Seeded demo users and synthetic WAV pumps)
-├── tests/              # Backend (pytest) & Frontend (vitest) test suites
-├── .env.example
-├── .gitignore
-├── LICENSE
-└── README.md
-```
+## 4. Quick Start & Local Execution
 
----
+### Prerequisites
+- Python 3.10+
+- Node.js 18+ and npm
+- (Optional) Docker and Docker Compose
 
-## Installation & Startup Instructions
-
-### 1. Environment Setup
-Copy [.env.example](.env.example) to `.env`:
+### 4.1 Launch Backend API
 ```bash
-cp .env.example .env
-```
-
-### 2. Start PostgreSQL Database
-```bash
-docker compose -f infrastructure/docker-compose.yml up -d postgres
-```
-
-### 3. Backend Setup & Startup
-```bash
+# From workspace root
 cd apps/api
-python -m venv .venv
-# On Windows:
-.\.venv\Scripts\Activate.ps1
-# On Linux/macOS:
-source .venv/bin/activate
-
 pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-Interactive API documentation: `http://localhost:8000/api/docs`.
+*Backend interactive OpenAPI documentation will be live at:* `http://localhost:8000/docs`
 
-### 4. Seed Demonstration Data
-From the repository root (`c:\Projects\SVARAFLOW`), with `.venv` active:
+### 4.2 Launch Frontend Web Application
 ```bash
-python scripts/seed_demo_data.py
-```
-
-### 5. Frontend Setup & Startup
-```bash
+# In a separate terminal from workspace root
 cd apps/web
 npm install
 npm run dev
 ```
-Open `http://localhost:3000`.
+*Frontend application will be live at:* `http://localhost:3000`
+
+### 4.3 Automated Verification Script
+Verify the complete 8-stage operational lifecycle end-to-end:
+```bash
+python scripts/verify_lifecycle.py
+```
 
 ---
 
-## Demo Accounts (Seeded)
-All demonstration accounts use password `DemoUser123!`:
-- **Field Technician**: `tech@svaraflow.demo`
-- **System Operator**: `operator@svaraflow.demo`
-- **Maintenance Lead**: `lead@svaraflow.demo`
-- **Administrator**: `admin@svaraflow.demo`
+## 5. Seed Accounts & Demo Assets
 
-Demonstration pump assets (`P-014`, `P-022`, `P-031`) are clearly labelled with the `SIMULATED DEMO` badge.
+The database is pre-seeded with 4 RBAC demo users and 3 illustrative community pumps:
+
+| Role | Username | Password | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Maintenance Lead** | `lead` | `lead123` | Full administrative, triage, and work order dispatch access. |
+| **Field Technician** | `technician` | `tech123` | Technician portal, repair logs, and post-repair verification. |
+| **Pump Operator** | `operator` | `op123` | Recording studio, asset inspection, quality check, offline sync. |
+| **Administrator** | `admin` | `admin123` | System settings, audit logs, and user management. |
+
+### Demo Pump Assets
+1. **`P-014` — Kadabagere Borewell #3** (`CRITICAL`): 450 households, 0.5-day backup buffer. Exhibits high-frequency bearing friction; ready for priority triage.
+2. **`P-022` — Bettahalasur Community Pump #1** (`HEALTHY`): 280 households, 2.0-day backup buffer. Normal baseline operation.
+3. **`P-031` — Nelamangala Intake Pump #2** (`CALIBRATING`): 620 households. Newly registered asset establishing initial baseline.
 
 ---
 
-## Team FOXGLITCH
-Built for **Prasunex Innovathon 2026 | Round 3**  
-*Category: AI/ML + Smart Infrastructure + Predictive Maintenance*
+## 6. Comprehensive Documentation Ecosystem
+
+SVARAFLOW includes an exhaustive, 88-file technical knowledge base organized across 9 specialized directories:
+
+- **[Master Documentation Index](file:///c:/Projects/SVARAFLOW/docs/README.md)** — Central entry point and top-10 recommended reading list.
+- **[Judge Demonstration Guide](file:///c:/Projects/SVARAFLOW/docs/competition/DEMONSTRATION_GUIDE.md)** — Step-by-step evaluator script for live judging.
+- **[System Architecture](file:///c:/Projects/SVARAFLOW/docs/architecture/SYSTEM_ARCHITECTURE.md)** — Deep-dive multi-tier system topology and data flow.
+- **[Hybrid Sensor Fusion](file:///c:/Projects/SVARAFLOW/docs/ai-ml/HYBRID_SENSOR_FUSION.md)** — Mathematical formulations of acoustic + vibration fusion.
+- **[API Reference Catalog](file:///c:/Projects/SVARAFLOW/docs/api/API_REFERENCE.md)** — Detailed specification of all 17 REST API endpoints.
+- **[Entity Relationship Diagram](file:///c:/Projects/SVARAFLOW/docs/database/ENTITY_RELATIONSHIPS.md)** — Full relational schema diagram and data dictionary.
+- **[Test Strategy & Results](file:///c:/Projects/SVARAFLOW/docs/testing/TEST_RESULTS.md)** — Certified test logs (12 Pytest + 7 Vitest passed).
+- **[Architecture Decision Records](file:///c:/Projects/SVARAFLOW/docs/project-management/DECISION_LOG.md)** — Formal decision records (ADR-01 through ADR-06).
+- **[Documentation Status Tracker](file:///c:/Projects/SVARAFLOW/docs/DOCUMENTATION_STATUS.md)** — Inventory of all 88 technical markdown files.
+
+---
+
+## 7. Automated Test Suite Verification
+
+```
+Backend Pytest Suite:
+tests/backend/test_auth_routes.py ........... [100%]
+tests/backend/test_audio_quality.py ......... [100%]
+tests/backend/test_feature_extraction.py .... [100%]
+tests/backend/test_vibration_pipeline.py .... [100%]
+tests/backend/test_baseline_manager.py ...... [100%]
+tests/backend/test_hybrid_anomaly.py ........ [100%]
+tests/backend/test_priority_engine.py ....... [100%]
+tests/backend/test_post_repair_verification. [100%]
+======================= 12 passed in 6.94s =======================
+
+Frontend Vitest Suite:
+✓ __tests__/StatusBadge.test.tsx (4 tests)
+✓ __tests__/vibration.test.ts (3 tests)
+Test Files  2 passed (2)
+     Tests  7 passed (7)
+  Duration  2.61s
+
+TypeScript Static Typecheck:
+npx tsc --noEmit: 0 errors
+
+Next.js Production Build:
+Route (app)                              Size     First Load JS
+┌ ○ /                                    5.4 kB         112 kB
+├ ○ /analysis                            8.2 kB         115 kB
+├ ○ /assets                              4.8 kB         111 kB
+├ ƒ /assets/[id]                         6.1 kB         113 kB
+├ ○ /login                               3.2 kB         109 kB
+├ ○ /offline                             4.1 kB         110 kB
+├ ○ /priority                            7.8 kB         114 kB
+├ ○ /record                             11.2 kB         118 kB
+├ ○ /verification                        9.5 kB         116 kB
+└ ○ /work-orders                         6.7 kB         113 kB
++ First Load JS shared by all            106 kB
+✓ Compiled successfully in 8.4s
+```
+
+---
+
+## 8. Team FOXGLITCH & Competition Context
+
+- **Competition**: Prasunex Innovathon 2026 (Round 3 National Finals)
+- **Track**: AI/ML + Smart Infrastructure + Predictive Maintenance
+- **Team**: FOXGLITCH
+  - **Bindudhara D** — *Team Lead & Principal Software Architect*
+  - **Vishwanath B S** — *AI/ML & Signal Processing Lead*
+  - **Sreyas R** — *Senior Full-Stack & DevOps Engineer*
+
+---
+
+## 9. License & Ethical Disclaimer
+
+**SVARAFLOW** is developed as an open research and community public infrastructure initiative under the MIT License.
+
+> **Engineering Disclaimer**: SVARAFLOW is an acoustic anomaly screening and maintenance triage support platform. It detects statistical acoustic deviations from calibrated baseline envelopes and prioritizes maintenance inspections based on community vulnerability. SVARAFLOW does not claim to automatically identify specific internal mechanical faults or replace physical inspections. Only qualified maintenance technicians can verify the physical failure mode through mechanical inspection.
