@@ -1,0 +1,16 @@
+{
+  "name": "SVARAFLOW — Acoustic Pump Intelligence",
+  "short_name": "SVARAFLOW",
+  "description": "Smartphone-based acoustic anomaly screening and maintenance prioritization for community water pumps.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
